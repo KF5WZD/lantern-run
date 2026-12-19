@@ -1,5 +1,11 @@
 # Lantern Run changelog
 
+## v1.4
+- World 2 added: 2-1 Autumn Woods, 2-2 Frost Peaks (slippery ice), 2-3 Ember Canyon (lava pits), 2-4 Starlight Bridge. Each has its own scenery, music and secret burrow.
+- New power, Comet Orb: bounces out of some crates. 15 seconds of invincibility; any enemy Kit touches is knocked out (Thornbugs too). Own music; Kit flickers in the last 2 seconds.
+- New power, Maple Leaf: red scarf. Hold jump in midair to glide down slowly.
+- New enemy, Flitter: a swooping bat. Can be stomped or hit with sparks.
+
 ## v1.3
 - Lives counter now shows at the top of the screen during Platform Quest (fox icon next to the gem count).
 - The counter flashes green when you pick up an extra life.
