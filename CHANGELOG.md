@@ -1,5 +1,9 @@
 # Lantern Run changelog
 
+## v1.3
+- Lives counter now shows at the top of the screen during Platform Quest (fox icon next to the gem count).
+- The counter flashes green when you pick up an extra life.
+
 ## v1.2
 - New mode: Sky Hunt. Pick it on the title screen. Tap or click the Wisp Birds as they fly up from the grass at sunset.
 - Limited sparks per wave; hit enough birds to clear the wave. Waves get faster and busier. Rare golden birds are worth 2000.

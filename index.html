@@ -47,7 +47,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <script>
 'use strict';
 // ===== LANTERN RUN — an original 8-bit style platformer =====
-const VERSION='1.2';
+const VERSION='1.3';
 const W=256,H=240,T=16;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 
@@ -190,6 +190,7 @@ SPR.berry=spr([".......gg.......","......gggg......","....rr.gg.rr....","...rrrr
 SPR.ember=spr([".......w........","......wbw.......",".....wbbbw......","....wbbcbbw.....","....wbcccbw.....","....wbbcbbw.....",".....wbbbw......","......www.......",".......g........","...gg..g..gg....","....ggggggg.....",".....ggggg......",".......g........",".......g........"],{w:'#fcfcfc',b:'#38a8f8',c:'#f8f8a0',g:'#30a030'});
 SPR.gem=[{c:'#40d8f8',C:'#1878b8',w:'#fcfcfc'},{c:'#88f0ff',C:'#2890d0',w:'#fcfcfc'}].map(p=>spr(["....cc....","...cwcc...","..cwcccc..",".cwccccCc.","cccccccCCc",".ccccccCc.","..cccccC..","...cccC...","....cC...."],p));
 SPR.life=spr(["..ggg....ggg..",".gGGGg..gGGGg.","gGwwGGggGGGGGg","gGwGGGGGGGGGGd","gGGGGGGGGGGGdd",".gGGGGGGGGGdd.","..gGGGGGGGdd..","...gGGGGGdd...","....gGGGdd....",".....gGdd.....","......dd......","..............","..............",".............."],{g:'#187018',G:'#48d848',w:'#e8ffe8',d:'#209020'});
+SPR.lifeS=spr(["o...o","oo.oo","ooooo","okoko","ooooo",".www."],{o:'#f07820',k:'#101010',w:'#fcfcfc'});
 SPR.gemS=spr(["..cc..",".cwcc.","cwcccc","ccccCc",".cccC.","..cC.."],{c:'#40d8f8',C:'#1878b8',w:'#fcfcfc'});
 SPR.spark=spr(["..yy..",".ywwy.","ywwwwy","ywwwwy",".ywwy.","..yy.."],{y:'#38c8f8',w:'#fcfcfc'});
 const LANT=["...kkkk...","..k....k..","kkkkkkkkkk","kyyyyyyyyk","kyywwwwyyk","kyywwwwyyk","kyyyyyyyyk","kkkkkkkkkk","...kkkk..."];
@@ -295,6 +296,7 @@ const LEVELS=[
 // ---------- game state ----------
 let state='title',stT=0,frame=0,paused=false,freeze=0;
 let score=0,gems=0,lives=3,world=0,time=300,tcount=0,carryForm=0,checkpoint=false;
+let lifeFlash=0;
 let inDen=null,mainSave=null,pipe=null;
 let lvl=null,camX=0,hero=null,enemies=[],items=[],sparks=[],parts=[],popups=[],bumps={};
 const STOMP=[100,200,400,800,1000,2000,4000,8000];
@@ -457,7 +459,7 @@ function saveHi(){if(score>hiscore){hiscore=score;lsSet('lr_hi',hiscore)}}
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function solid(tx,ty){if(tx<0||tx>=lvl.len)return true;if(ty<0||ty>=15)return false;return SOLID.indexOf(lvl.g[ty][tx])>=0}
 function addScore(n,x,y){score+=n;if(x!==undefined)popups.push({x,y,text:String(n),life:45})}
-function addGem(){gems++;sfx('gem');if(gems>=100){gems=0;lives++;sfx('oneup');popups.push({x:hero.x,y:hero.y-10,text:'1UP',life:50})}}
+function addGem(){gems++;sfx('gem');if(gems>=100){gems=0;lives++;lifeFlash=90;sfx('oneup');popups.push({x:hero.x,y:hero.y-10,text:'1UP',life:50})}}
 function collideX(e){
   e.hitWall=false;const top=Math.floor(e.y/T),bot=Math.floor((e.y+e.h-1)/T);
   if(e.vx>0){const tx=Math.floor((e.x+e.w-1)/T);for(let ty=top;ty<=bot;ty++)if(solid(tx,ty)){e.x=tx*T-e.w;e.hitWall=true;break}}
@@ -549,7 +551,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='
 
 // ---------- update ----------
 function step(){
-  frame++;pollInput();
+  frame++;if(lifeFlash>0)lifeFlash--;pollInput();
   if(inp.muteP)setMute(!muted);
   const go=inp.startP||inp.tapP||inp.jumpP;
   switch(state){
@@ -645,7 +647,7 @@ function updItems(){
     if(it.type==='pop'){it.y+=it.vy;it.vy+=0.4;if(--it.life<=0){it.dead=true;popups.push({x:it.x,y:it.y,text:'200',life:35})}continue}
     if(it.emerge>0){it.y-=0.5;it.emerge-=0.5;if(it.emerge<=0){it.emerge=0;if(it.type==='berry'||it.type==='life')it.vx=1}continue}
     if(it.type==='berry'||it.type==='life'){it.vy=Math.min(it.vy+0.3,4);const pv=it.vx;it.x+=it.vx;collideX(it);if(it.hitWall)it.vx=-pv;it.y+=it.vy;it.ground=false;collideY(it,false);if(it.y>H+20)it.dead=true}
-    if(!it.dead&&overlap(hero,it)){it.dead=true;if(it.type==='life'){lives++;sfx('oneup');popups.push({x:it.x,y:it.y-8,text:'1UP',life:50})}else powerUp(it.type)}
+    if(!it.dead&&overlap(hero,it)){it.dead=true;if(it.type==='life'){lives++;lifeFlash=90;sfx('oneup');popups.push({x:it.x,y:it.y-8,text:'1UP',life:50})}else powerUp(it.type)}
   }
   items=items.filter(i=>!i.dead);
 }
@@ -740,6 +742,7 @@ function drawHero(){
 }
 function drawHUD(){
   txt('KIT',16,8,'#fff',2);txt(pad(score,6),16,20,'#fff',2);
+  ctx.drawImage(SPR.lifeS,96,9);txt('*'+pad(Math.max(0,lives),2),104,8,lifeFlash>0&&(frame>>2)%2?'#58e858':'#fff',2);
   ctx.drawImage(SPR.gemS,96,21);txt('*'+pad(gems,2),104,20,'#fff',2);
   txt('WORLD',140,8,'#fff',2);txt(LEVELS[world].name,148,20,'#fff',2);
   txt('TIME',204,8,'#fff',2);if(state!=='title'&&state!=='intro')txt(pad(Math.max(0,time),3),208,20,'#fff',2);
