@@ -1,0 +1,19 @@
+{
+  "name": "Lantern Run",
+  "short_name": "Lantern Run",
+  "description": "An original 8-bit style platformer starring Kit the fox. Plays offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
