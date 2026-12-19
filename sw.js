@@ -1,5 +1,5 @@
 // Offline cache for Lantern Run. Bump the version when files change.
-const CACHE = 'lantern-run-v2';
+const CACHE = 'lantern-run-v1.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
