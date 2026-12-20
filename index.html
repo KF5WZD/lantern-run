@@ -47,7 +47,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <script>
 'use strict';
 // ===== LANTERN RUN — an original 8-bit style platformer =====
-const VERSION='1.5';
+const VERSION='1.5.1';
 const W=256,H=240,T=16;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 
@@ -543,7 +543,7 @@ function buildDen(kind){
   else if(kind===1){R(3,10,'XXX');R(7,7,'XXX');R(11,10,'XXX');R(3,9,'ooo');R(7,6,'ooo');R(11,9,'ooo');R(4,12,'oooooooo');R(8,4,'L')}
   else{R(2,10,'XX');R(5,8,'XXXX');R(10,6,'XXXX');R(2,9,'oo');R(5,7,'oooo');R(3,12,'oooooooooo');R(10,5,'oo');life(11,6)}
   const gemList=[];for(let y=0;y<15;y++)for(let x=0;x<len;x++)if(g[y][x]==='o'){gemList.push({x:x*T+3,y:y*T+1,w:10,h:14,got:false});g[y][x]='.'}
-  return{lvl:{g,len,theme:THEMES.den,ts:THEMES.den.ts,goal:null,hut:-99,gems:gemList,burrows:[],den:true},items:its};
+  return{lvl:{g,len,theme:THEMES.den,ts:THEMES.den.ts,goal:null,hut:-99,gems:gemList,burrows:[],den:true,balls:[],boss:null},items:its};
 }
 function enterBurrow(b){
   b.used=true;lvl.g[b.top][b.x]='T';lvl.g[b.top][b.x+1]='t';
@@ -1099,7 +1099,7 @@ if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.class
 fit();
 loadLevel(0,false);
 let last=performance.now(),acc=0;const DT=1000/60;
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=DT){step();acc-=DT}render();requestAnimationFrame(loop)}
+function loop(now){requestAnimationFrame(loop);acc+=Math.min(100,now-last);last=now;try{while(acc>=DT){step();acc-=DT}render()}catch(e){acc=0;if(window.console)console.error(e)}}
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // test hook

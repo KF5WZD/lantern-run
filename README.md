@@ -19,7 +19,7 @@ Open the GitHub Pages link once, then:
 After that it runs with no internet connection.
 
 ## Version
-Current version: **1.5**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
+Current version: **1.5.1**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
 
 ## Updating
 1. Upload the changed files to the repo (Add file > Upload files) so they replace the old ones.

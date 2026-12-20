@@ -1,5 +1,9 @@
 # Lantern Run changelog
 
+## v1.5.1
+- Fixed: the game froze when Kit went down a burrow (bug introduced in v1.5).
+- The game now recovers from unexpected errors instead of freezing.
+
 ## v1.5
 - Worlds 3, 4 and 5 added, three levels each:
   - World 3: Sandy Shore, Tidepool Grotto, Palm Heights
