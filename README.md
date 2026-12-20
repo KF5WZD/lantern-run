@@ -3,7 +3,7 @@
 An original 8-bit style platformer starring **Kit the fox**. Three levels (The Meadow, The Crystal Cavern, Dusk Towers), stompable Nutlings, spiky Thornbugs, star crates, Sunberries, Ember Seeds and a chiptune soundtrack. Everything is drawn in code, so it's one HTML file with no downloads.
 
 ## Modes
-- **Platform Quest:** guide Kit through two worlds (seven levels) to the lanterns. Power-ups: Sunberry (grow), Ember Seed (throw sparks), Maple Leaf (glide), Comet Orb (15 seconds of invincibility).
+- **Platform Quest:** guide Kit through five worlds (16 levels) and defeat the Smolder King at the end of 5-3. Power-ups: Sunberry (grow), Ember Seed (throw sparks), Maple Leaf (glide), Comet Orb (15 seconds of invincibility).
 - **Sky Hunt:** tap or click the Wisp Birds before they fly off. Hit enough to clear each wave.
 
 ## Play
@@ -19,7 +19,7 @@ Open the GitHub Pages link once, then:
 After that it runs with no internet connection.
 
 ## Version
-Current version: **1.4**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
+Current version: **1.5**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
 
 ## Updating
 1. Upload the changed files to the repo (Add file > Upload files) so they replace the old ones.

@@ -1,5 +1,14 @@
 # Lantern Run changelog
 
+## v1.5
+- Worlds 3, 4 and 5 added, three levels each:
+  - World 3: Sandy Shore, Tidepool Grotto, Palm Heights
+  - World 4: Mossy Ruins, Thunder Plains (storm and lightning), Clockwork Tower
+  - World 5: Shadow Marsh, Ashen Peaks (lava), Smolder Keep
+- Each new level has its own scenery, music and a secret burrow.
+- Boss: the Smolder King waits at the end of 5-3. He leaps (shaking the screen) and throws bouncing fireballs, and gets faster at half health. Stomp his head or hit him with sparks; the gate to the exit opens once he's beaten.
+- Kit's fur turns white with the Ember Seed (flower) power.
+
 ## v1.4
 - World 2 added: 2-1 Autumn Woods, 2-2 Frost Peaks (slippery ice), 2-3 Ember Canyon (lava pits), 2-4 Starlight Bridge. Each has its own scenery, music and secret burrow.
 - New power, Comet Orb: bounces out of some crates. 15 seconds of invincibility; any enemy Kit touches is knocked out (Thornbugs too). Own music; Kit flickers in the last 2 seconds.
