@@ -6,6 +6,22 @@ An original 8-bit style platformer starring **Kit the fox**. Three levels (The M
 - **Platform Quest:** guide Kit through five worlds (16 levels) and defeat the Smolder King at the end of 5-3. Power-ups: Sunberry (grow), Ember Seed (throw sparks), Maple Leaf (glide), Comet Orb (15 seconds of invincibility).
 - **Sky Hunt:** tap or click the Wisp Birds before they fly off. Hit enough to clear each wave.
 
+## Holidays
+The worlds decorate themselves by the date on the player's device. Each holiday has its own scenery, a hat for Kit, a short tune and one helpful item in every level.
+
+| Holiday | Dates | Helpful item |
+|---|---|---|
+| Christmas | Dec 1-30 | Climb the big tree and grab the star for gems (and a Sunberry if Kit is small). Down drops through a branch. |
+| New Year | Dec 31-Jan 2 | Clock freezes enemies for 8 seconds; touch them to knock them out |
+| Valentine's Day | Feb 7-14 | Letter box gives a heart shield that takes one hit |
+| St Patrick's Day | Mar 11-17 | Pot of gold pulls in gems, worth double, for 15 seconds |
+| Easter | 9 days before to the day after | Bunny egg springs Kit sky high |
+| July 4th | Jul 1-5 | Sparkler lets Kit throw sparks for 20 seconds |
+| Halloween | Oct 15-31 | Jack-o'-lantern knocks out every enemy on screen |
+| Thanksgiving (US) | 9 days before to 3 days after | Harvest horn feeds Kit and adds 50 time |
+
+To preview any holiday, pick HOLIDAY on the title screen and press left/right (or tap it). A previewed holiday lasts until the game is reopened; OFF is remembered.
+
 ## Play
 - **Computer:** Arrow keys or WASD to move, Z or Space to jump, X or Shift to run / throw sparks, P to pause, M for sound. Game controllers work too.
 - **Phone:** On-screen pad. A = jump, B = run / throw sparks.
@@ -19,7 +35,7 @@ Open the GitHub Pages link once, then:
 After that it runs with no internet connection.
 
 ## Version
-Current version: **1.5.1**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
+Current version: **1.6**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
 
 ## Updating
 1. Upload the changed files to the repo (Add file > Upload files) so they replace the old ones.

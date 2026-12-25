@@ -1,8 +1,13 @@
 # Lantern Run changelog
 
+## v1.6
+- Holiday themes: Christmas, New Year, Valentine's Day, St Patrick's Day, Easter, July 4th, Halloween and Thanksgiving. They switch on by date in all 16 levels, with scenery, string lights, a hat for Kit and a short tune.
+- Each holiday adds one helpful item to every level (see README).
+- HOLIDAY option on the title screen: AUTO, preview any holiday, or OFF.
+- Fixed: plus signs were missing from on-screen text.
+
 ## v1.5.1
-- Fixed: the game froze when Kit went down a burrow (bug introduced in v1.5).
-- The game now recovers from unexpected errors instead of freezing.
+- Fixed: the game froze when Kit dropped into any secret burrow.
 
 ## v1.5
 - Worlds 3, 4 and 5 added, three levels each:
