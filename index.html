@@ -18,16 +18,29 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #pad{display:none}
 .touch #pad{display:block}
-.b{position:fixed;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);font:bold 22px monospace;display:flex;align-items:center;justify-content:center;bottom:calc(26px + env(safe-area-inset-bottom));z-index:3}
+.b{box-sizing:border-box;position:fixed;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);font:bold 22px monospace;display:flex;align-items:center;justify-content:center;z-index:3}
 .b.on{background:rgba(255,255,255,.42)}
-#bl,#br{border-radius:14px;width:76px}
-#bl{left:calc(12px + env(safe-area-inset-left))}
-#br{left:calc(90px + env(safe-area-inset-left))}
-#bb{right:calc(96px + env(safe-area-inset-right))}
-#bd{left:calc(60px + env(safe-area-inset-left));bottom:calc(106px + env(safe-area-inset-bottom));width:60px;height:50px;border-radius:14px;font-size:18px}
-#ba{right:calc(14px + env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom))}
+#bl,#br,#bd{border-radius:14px}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #top{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;gap:10px;z-index:4}
-.touch #top{display:flex}
+.touch #top,.home #top{display:flex}
+#setBtn,.home #pauseBtn,.home:not(.touch) #muteBtn{display:none}
+.home #setBtn{display:block}
+.home:not(.touch) #top{left:auto;right:12px;transform:none}
+#panel{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 20px));box-sizing:border-box;background:rgba(16,20,44,.95);border:2px solid #f8d040;border-radius:12px;color:#fff;font:14px/1.4 monospace;padding:12px;text-align:center;z-index:2}
+#panel h2{margin:0 0 4px;font-size:17px;color:#f8d040}
+#panel p{margin:0 0 8px}
+#panel .row{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+#panel button{flex:1;min-height:44px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;font:bold 14px monospace}
+#panel button:disabled{opacity:.35}
+#panel #szDn,#panel #szUp{flex:0 0 56px;font-size:22px}
+#panel #setOk{background:#f8d040;color:#1a1430}
+#szLbl{flex:1;font-weight:bold}
+@media (max-height:480px) and (min-width:560px){#panel{width:min(600px,calc(100vw - 20px));padding:8px 10px;display:none;flex-wrap:wrap;gap:8px}#panel h2,#panel br{display:none}#panel p{flex:0 0 100%;margin:0;font-size:12px}#panel .row{flex:1;margin:0}#panel button{min-height:40px}.editing #panel{display:flex!important}}
+.editing #panel,.editing #pad{display:block}
+.editing #top{display:none}
+.editing .b{cursor:move;background:rgba(70,90,160,.85)}
+.editing .b.sel{border-color:#f8d040;color:#f8d040}
 @media (orientation:landscape){#top{left:calc(12px + env(safe-area-inset-left));transform:none;flex-direction:column}}
 .hunting #pad{display:none!important}
 .hunting canvas{cursor:none}
@@ -36,7 +49,14 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 </head>
 <body>
 <canvas id="c" width="256" height="240"></canvas>
-<div id="top"><button id="pauseBtn">PAUSE</button><button id="muteBtn">SOUND</button></div>
+<div id="safe"></div>
+<div id="top"><button id="setBtn">SETTINGS</button><button id="pauseBtn">PAUSE</button><button id="muteBtn">SOUND</button></div>
+<div id="panel">
+  <h2>BUTTON SETTINGS</h2>
+  <p>Drag a button to move it. <br>Tap one to resize only that one.</p>
+  <div class="row"><button id="szDn" aria-label="Smaller">-</button><span id="szLbl"></span><button id="szUp" aria-label="Bigger">+</button></div>
+  <div class="row"><button id="setReset">RESET</button><button id="setNo">CANCEL</button><button id="setOk">SAVE</button></div>
+</div>
 <div id="pad">
   <div class="b" id="bl" data-k="left">&#9664;</div>
   <div class="b" id="br" data-k="right">&#9654;</div>
@@ -47,7 +67,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <script>
 'use strict';
 // ===== LANTERN RUN — an original 8-bit style platformer =====
-const VERSION='1.6';
+const VERSION='1.7';
 const W=256,H=240,T=16;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 
@@ -992,7 +1012,61 @@ function pollInput(){
   prev=cur;touch.tap=0;touch.pause=0;touch.mute=0;
 }
 const padEl=document.getElementById('pad');
+// ----- touch button layout (saved per orientation): all = overall size, b[id] = {x,y center as a fraction of the screen, s own size} -----
+const BTN={bl:{n:'LEFT',x:12,b:84,w:78,h:74},br:{n:'RIGHT',x:92,b:84,w:78,h:74},bd:{n:'DOWN',x:52,b:26,w:78,h:54},bb:{n:'B',r:94,b:26,w:76,h:76},ba:{n:'A',r:14,b:58,w:76,h:76}};
+const SZ_MIN=0.6,SZ_MAX=2,clampN=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
+const blankPad=()=>({p:{all:1,b:{}},l:{all:1,b:{}}});
+function readPad(){
+  const out=blankPad();
+  try{const v=JSON.parse(lsGet('lr_pad','null'));for(const o of ['p','l']){const q=v&&v[o];if(!q)continue;if(q.all>0)out[o].all=clampN(+q.all,SZ_MIN,SZ_MAX);
+    for(const id in BTN){const c=q.b&&q.b[id];if(!c)continue;const d=out[o].b[id]={};if(c.s>0)d.s=clampN(+c.s,0.3,4);if(Number.isFinite(c.x)&&Number.isFinite(c.y)){d.x=clampN(c.x,0,1);d.y=clampN(c.y,0,1)}}}}catch(e){}
+  return out;
+}
+let padCfg=readPad(),editing=false,selBtn=null,padDrag=null;
+const curPad=()=>padCfg[innerHeight>innerWidth?'p':'l'];
+function allMax(){return clampN(Math.floor((innerWidth-4)/260*10)/10,1,1.6)}
+function padRects(){
+  const q=curPad(),g=Math.min(q.all,allMax()),cs=getComputedStyle(document.getElementById('safe')),I=k=>parseFloat(cs['padding'+k])||0;
+  const vw=innerWidth,vh=innerHeight,R={},moved=id=>q.b[id]&&q.b[id].x!==undefined;
+  for(const id in BTN){const d=BTN[id];R[id]={cx:d.r===undefined?I('Left')+(d.x+d.w/2)*g:vw-I('Right')-(d.r+d.w/2)*g,cy:vh-I('Bottom')-(d.b+d.h/2)*g}}
+  // when large buttons would collide on a narrow screen, tuck B beside the arrows and lift A above it
+  if(!moved('ba')&&!moved('bb')){const need=I('Left')+(170+38)*g+6;if(R.bb.cx<need)R.bb.cx=Math.min(need,vw-I('Right')-38*g-4);
+    const D=76*g+6,dx=Math.abs(R.ba.cx-R.bb.cx),dy=dx<D?Math.sqrt(D*D-dx*dx):0;R.ba.cy=Math.min(R.ba.cy,R.bb.cy-dy)}
+  for(const id in BTN){const d=BTN[id],c=q.b[id]||{},z=clampN(g*(c.s||1),SZ_MIN,SZ_MAX),o=R[id];o.z=z;o.w=d.w*z;o.h=d.h*z;if(moved(id)){o.cx=c.x*vw;o.cy=c.y*vh}
+    o.cx=clampN(o.cx,o.w/2,vw-o.w/2);o.cy=clampN(o.cy,o.h/2,vh-o.h/2)}
+  return R;
+}
+function layoutPad(){
+  const R=padRects();
+  for(const id in R){const o=R[id],el=document.getElementById(id);Object.assign(el.style,{width:o.w+'px',height:o.h+'px',left:(o.cx-o.w/2)+'px',top:(o.cy-o.h/2)+'px',fontSize:22*o.z+'px'});el.classList.toggle('sel',editing&&selBtn===id)}
+  if(editing){const z=selBtn?R[selBtn].z:Math.min(curPad().all,allMax());
+    document.getElementById('szLbl').textContent=(selBtn?BTN[selBtn].n+' BUTTON':'ALL BUTTONS')+' '+Math.round(z*100)+'%';
+    document.getElementById('szDn').disabled=z<=SZ_MIN+.001;document.getElementById('szUp').disabled=z>=(selBtn?SZ_MAX:allMax())-.001}
+}
+function sizeBtn(d){
+  const q=curPad(),g=Math.min(q.all,allMax());
+  if(selBtn){const z=clampN(Math.round((padRects()[selBtn].z+d)*10)/10,SZ_MIN,SZ_MAX);(q.b[selBtn]=q.b[selBtn]||{}).s=z/g}
+  else q.all=clampN(Math.round((g+d)*10)/10,SZ_MIN,allMax());
+  layoutPad();
+}
+function openSettings(){if(state!=='title')return;editing=true;selBtn=null;for(const k of ['left','right','down','jump','run'])touch[k]=0;document.body.classList.add('editing');layoutPad()}
+function closeSettings(save){
+  if(save)lsSet('lr_pad',JSON.stringify(padCfg));else padCfg=readPad();
+  editing=false;selBtn=null;padDrag=null;document.body.classList.remove('editing');for(const k in keys)keys[k]=false;layoutPad();
+}
+const onBtn=(id,f)=>{const el=document.getElementById(id);el.addEventListener('click',()=>{el.blur();f()})};
+onBtn('setBtn',openSettings);onBtn('setOk',()=>closeSettings(true));onBtn('setNo',()=>closeSettings(false));
+onBtn('setReset',()=>{padCfg[innerHeight>innerWidth?'p':'l']=blankPad().p;selBtn=null;layoutPad()});
+onBtn('szDn',()=>sizeBtn(-0.1));onBtn('szUp',()=>sizeBtn(0.1));
+for(const id in BTN){const el=document.getElementById(id);
+  el.addEventListener('pointerdown',e=>{if(!editing||padDrag)return;e.preventDefault();const o=padRects()[id];selBtn=id;padDrag={id,pid:e.pointerId,ox:o.cx-e.clientX,oy:o.cy-e.clientY,sx:e.clientX,sy:e.clientY,on:false};try{el.setPointerCapture(e.pointerId)}catch(x){}layoutPad()});
+  el.addEventListener('pointermove',e=>{const d=padDrag;if(!d||d.pid!==e.pointerId)return;if(!d.on&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;
+    const o=padRects()[d.id],b=curPad().b,c=b[d.id]=b[d.id]||{};c.x=clampN(e.clientX+d.ox,o.w/2,innerWidth-o.w/2)/innerWidth;c.y=clampN(e.clientY+d.oy,o.h/2,innerHeight-o.h/2)/innerHeight;layoutPad()});
+  for(const t of ['pointerup','pointercancel'])el.addEventListener(t,e=>{if(padDrag&&padDrag.pid===e.pointerId)padDrag=null});
+}
+
 function onT(e){
+  if(editing){e.preventDefault();return}
   e.preventDefault();initAudio();const st={left:0,right:0,down:0,jump:0,run:0};
   for(const t of e.touches){const el=document.elementFromPoint(t.clientX,t.clientY);const k=el&&el.dataset?el.dataset.k:null;if(k)st[k]=1}
   Object.assign(touch,st);document.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',!!st[b.dataset.k]));
@@ -1000,7 +1074,7 @@ function onT(e){
 ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>padEl.addEventListener(ev,onT,{passive:false}));
 let lastTap=null;
 function canvasPt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-cv.addEventListener('pointerdown',e=>{initAudio();touch.tap=1;lastTap=canvasPt(e);if(state==='hunt'&&hs)hs.tapShot=lastTap});
+cv.addEventListener('pointerdown',e=>{if(editing){selBtn=null;layoutPad();return}initAudio();touch.tap=1;lastTap=canvasPt(e);if(state==='hunt'&&hs)hs.tapShot=lastTap});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&state==='hunt'){const q=canvasPt(e);cross.x=q.x;cross.y=q.y}});
 document.getElementById('pauseBtn').addEventListener('click',()=>{initAudio();touch.pause=1});
 document.getElementById('muteBtn').addEventListener('click',()=>{initAudio();touch.mute=1});
@@ -1011,7 +1085,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='
 
 // ---------- update ----------
 function step(){
-  frame++;if(shake>0)shake--;if(lifeFlash>0)lifeFlash--;pollInput();
+  frame++;if(shake>0)shake--;if(lifeFlash>0)lifeFlash--;pollInput();if(editing)return;
   if(inp.muteP)setMute(!muted);
   const go=inp.startP||inp.tapP||inp.jumpP;
   switch(state){
@@ -1324,13 +1398,14 @@ function fit(){
   cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
   document.body.style.justifyContent=tm&&portrait?'flex-start':'center';
   cv.style.marginTop=tm&&portrait?'calc(env(safe-area-inset-top) + 40px)':'0';
+  layoutPad();
 }
-addEventListener('resize',fit);
+addEventListener('resize',()=>{padDrag=null;fit()});
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 fit();
 loadLevel(0,false);
-let last=performance.now(),acc=0;const DT=1000/60;
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=DT){step();acc-=DT}render();requestAnimationFrame(loop)}
+let last=performance.now(),acc=0,wasHome=false;const DT=1000/60;
+function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=DT){step();acc-=DT}render();const hm=state==='title';if(hm!==wasHome){wasHome=hm;document.body.classList.toggle('home',hm)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // test hook

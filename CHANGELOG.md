@@ -1,5 +1,9 @@
 # Lantern Run changelog
 
+## v1.7
+- Phone controls: the down button now sits under left and right.
+- SETTINGS button on the title screen: move and resize the on-screen buttons. Portrait and landscape layouts are saved separately, and RESET restores the defaults.
+
 ## v1.6
 - Holiday themes: Christmas, New Year, Valentine's Day, St Patrick's Day, Easter, July 4th, Halloween and Thanksgiving. They switch on by date in all 16 levels, with scenery, string lights, a hat for Kit and a short tune.
 - Each holiday adds one helpful item to every level (see README).

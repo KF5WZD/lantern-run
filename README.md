@@ -25,6 +25,7 @@ To preview any holiday, pick HOLIDAY on the title screen and press left/right (o
 ## Play
 - **Computer:** Arrow keys or WASD to move, Z or Space to jump, X or Shift to run / throw sparks, P to pause, M for sound. Game controllers work too.
 - **Phone:** On-screen pad. A = jump, B = run / throw sparks.
+- **Button settings:** tap SETTINGS on the title screen to drag the on-screen buttons where you want them and make them bigger or smaller, all together or one at a time. Portrait and landscape are saved separately.
 
 ## Install it for offline play
 Open the GitHub Pages link once, then:
@@ -35,7 +36,7 @@ Open the GitHub Pages link once, then:
 After that it runs with no internet connection.
 
 ## Version
-Current version: **1.6**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
+Current version: **1.7**. The version number shows in the bottom-right corner of the title screen. See CHANGELOG.md for what changed.
 
 ## Updating
 1. Upload the changed files to the repo (Add file > Upload files) so they replace the old ones.
