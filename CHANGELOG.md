@@ -1,5 +1,11 @@
 # Lantern Run changelog
 
+## v1.8
+- Saved games: progress saves automatically, and CONTINUE on the title screen picks up from the same spot.
+- Pause screen now has RESUME and SAVE AND QUIT.
+- After a game over you can continue from the same level (3 lives, score back to 0).
+- Phone: PAUSE and SOUND moved to the middle, between the arrows and A/B. They can be moved and resized in SETTINGS. SETTINGS moved off the top edge too.
+
 ## v1.7
 - Phone controls: the down button now sits under left and right.
 - SETTINGS button on the title screen: move and resize the on-screen buttons. Portrait and landscape layouts are saved separately, and RESET restores the defaults.
